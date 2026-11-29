@@ -2347,14 +2347,14 @@ function saveRun(at){
     const meta=Object.assign({},R.meta); delete meta.words;
     S.runs=S.runs||{};
     S.runs[R.meta.id]={v:1,at:Date.now(),i:at,items,q:R.queue.map(o=>uniq.indexOf(o)),re:uniq.map((o,k)=>R.retried.has(o)?k:-1).filter(k=>k>=0),
-      total:R.total,done:R.done,first:R.first,firstOk:R.firstOk,combo:R.combo,maxCombo:R.maxCombo,el:Date.now()-R.start,meta,ch:R.ch};
+      total:R.total,done:R.done,first:R.first,firstOk:R.firstOk,combo:R.combo,maxCombo:R.maxCombo,el:Date.now()-R.start,meta,ch:R.ch,srs0:R.srs0};
     pruneRuns(); save();
   }catch(e){}
 }
 function resumeLesson(r){
   const objs=r.items, queue=r.q.map(k=>objs[k]);
   if(!queue.length||queue.some(x=>!x)){ dropRun(r.meta.id); toast('No se pudo recuperar la lección'); return }
-  startLesson(queue,r.meta,{ch:r.ch||r.meta.ch||'latxi',i:Math.min(r.i,queue.length),total:r.total,done:r.done,first:r.first,firstOk:r.firstOk,combo:0,maxCombo:r.maxCombo||0,start:Date.now()-(r.el||0),retried:new Set((r.re||[]).map(k=>objs[k]))});
+  startLesson(queue,r.meta,{ch:r.ch||r.meta.ch||'latxi',i:Math.min(r.i,queue.length),total:r.total,done:r.done,first:r.first,firstOk:r.firstOk,combo:0,maxCombo:r.maxCombo||0,start:Date.now()-(r.el||0),retried:new Set((r.re||[]).map(k=>objs[k])),srs0:r.srs0||{}});
 }
 function openLesson(build,meta,emptyMsg){
   const r=S.runs&&S.runs[meta.id];
@@ -2420,9 +2420,12 @@ rebuildIndex();
 
 /* SRS (cajas de Leitner) */
 const INT=[0,1,3,7,16,35];
-function srsSeen(w){ const k=norm(w.eu); if(!S.srs[k]) S.srs[k]={b:0,due:today()} }
+// v1.48: lo que toca una lección se apunta antes de cambiarlo, para deshacerlo con «Salir sin guardar»
+function srsKeep(k){ if(R&&R.srs0&&!(k in R.srs0)) R.srs0[k]=S.srs[k]?Object.assign({},S.srs[k]):null }
+function srsUndo(){ if(!R||!R.srs0) return; Object.entries(R.srs0).forEach(([k,c])=>{ if(c) S.srs[k]=c; else delete S.srs[k] }); R.srs0={}; save() }
+function srsSeen(w){ const k=norm(w.eu); srsKeep(k); if(!S.srs[k]) S.srs[k]={b:0,due:today()} }
 function srsGrade(w,ok,strong){ // devuelve true si la palabra acaba de llegar a la última caja (v1.24)
-  const k=norm(w.eu); const c=S.srs[k]||{b:0,due:today()}; const was=c.b;
+  const k=norm(w.eu); srsKeep(k); const c=S.srs[k]||{b:0,due:today()}; const was=c.b;
   if(ok){ c.b = strong ? Math.min(c.b+1,5) : Math.max(c.b,1); c.due=addDays(today(),INT[c.b]); }
   else { c.b=0; c.due=today(); }
   S.srs[k]=c;
@@ -3472,7 +3475,7 @@ function discoverWord(w){
   rebuildIndex(); LIDX=null;
   const ww=WORDS[norm(w.eu)]||w; srsSeen(ww); save(); return ww;
 }
-function reviewSoon(w){ const k=norm(w.eu), c=S.srs[k]; if(!c) srsSeen(w); else { c.b=Math.max(0,c.b-1); c.due=today() } save() }
+function reviewSoon(w){ const k=norm(w.eu); srsKeep(k); const c=S.srs[k]; if(!c) srsSeen(w); else { c.b=Math.max(0,c.b-1); c.due=today() } save() }
 const REV_SVG='<svg class="wp-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>';
 const BULB_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>';
 function showWord(el){
@@ -4779,7 +4782,7 @@ window.__tower=()=>({S:S.tower,st:towerState(),eng:DORREA.state(),open:DORREA.is
    ========================================================= */
 let R=null; // run actual
 function startLesson(queue,meta,st){
-  R=Object.assign({ch:meta.ch||'latxi',queue:queue.slice(),i:0,total:queue.length,done:0,meta,first:0,firstOk:0,combo:0,maxCombo:0,start:Date.now(),retried:new Set(),answered:null,sel:null},st||{});
+  R=Object.assign({ch:meta.ch||'latxi',queue:queue.slice(),i:0,total:queue.length,done:0,meta,first:0,firstOk:0,combo:0,maxCombo:0,start:Date.now(),retried:new Set(),answered:null,sel:null,srs0:{}},st||{});
   const el=document.createElement('div'); el.className='lesson'; el.id='lesson';
   el.innerHTML=`<div class="l-deco"><i></i><i></i><i></i></div><div class="l-top"><button class="l-x" id="l-x" aria-label="Salir"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="bar"><i id="l-bar"></i></div><div class="combo" id="l-combo"></div></div>
   <div class="l-body" id="l-body"></div>
@@ -4790,7 +4793,7 @@ function startLesson(queue,meta,st){
     modal(`<img class="lx-modal lx-huff" src="img/latxi-haserre.webp" alt="Latxi enfadada" draggable="false"><h2>¿Salir de la lección?</h2><p>Si guardas, la próxima vez podrás seguir donde lo has dejado. Si te has equivocado de lección, sal sin guardar.</p><div class="acts"><button class="btn btn-green wide" id="c-ok">Salir y guardar</button><button class="btn btn-red wide" id="c-drop">Salir sin guardar</button><button class="btn btn-white wide" id="c-no">Seguir con la lección</button></div>`,(m,close)=>{
       $('#c-ok',m).onclick=()=>{ close(); flushNow(); endLesson() };
       // v1.22: salir sin guardar borra la lección a medias (también la que se guardó antes, si se había reanudado)
-      $('#c-drop',m).onclick=()=>{ close(); R.saveOff=true; dropRun(R.meta.id); flushNow(); endLesson() };
+      $('#c-drop',m).onclick=()=>{ close(); R.saveOff=true; srsUndo(); dropRun(R.meta.id); flushNow(); endLesson() };
       $('#c-no',m).onclick=close; }) };
   $('#s-btn').onclick=next;
   $('#s-flag').onclick=()=>{ SFX.tap(); showFeedback('akatsa', R&&R.fbCtx) };
@@ -5775,6 +5778,7 @@ const NI={ // iconos de las novedades
 };
 /* [icono, color de fondo, título corto, una línea en lenguaje de alumno] — como mucho 3 por versión */
 const NEWS=[
+  {v:'1.48', d:'2026-11-29', items:[['bolt','var(--coral)','Salir sin guardar, de verdad','Si sales de una lección con «Salir sin guardar», las palabras que hayas visto en ella ya no entran en tu repaso: todo queda como antes de empezarla.']]},
   {v:'1.47', d:'2026-11-29', items:[['star','var(--yellow)','Non dago? con dibujos','Latxi te enseña con dibujos dónde está cada cosa: encima, debajo, delante, entre los árboles… y también los muebles y los edificios del pueblo. Ezkerrean y eskuinean son la izquierda y la derecha de quien mira el dibujo.']]},
   {v:'1.46', d:'2026-11-25', items:[['bolt','var(--coral)','Opciones más difíciles','Al elegir la respuesta, las opciones falsas son palabras de la misma lección y del mismo tipo (preguntas con preguntas, verbos con verbos…). Ya no vale acertar por descarte.'],['star','var(--yellow)','Erronka con trampas','En el modo reto, las opciones falsas son las palabras de la lección que más se parecen a la buena.']]},
   {v:'1.45', d:'2026-11-25', items:[['bulb','var(--yellow)','Un ejemplo en cada palabra','Cada palabra nueva trae su propia frase de ejemplo, distinta de las que luego tienes que traducir.'],['book','var(--cyan)','Non dago? en dos','La gramática de Non dago? se parte en Gramatika 1 (dónde: -an, -etan, el mugagabe) y Gramatika 2 (encima, debajo, delante… y ez dago …-rik), con más práctica de cada regla.']]},
