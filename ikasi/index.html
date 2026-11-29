@@ -2034,8 +2034,8 @@ const UNITS = [
     ['kanpoan','fuera','Kanpoan nago: estoy fuera. «Fuera de clase» se dice klasetik kanpo','Ama kanpoan dago.|Mamá está fuera.'],
     ['goian','arriba','Ama goian dago: mamá está arriba','Aitona goian dago.|El abuelo está arriba.'],
     ['behean','abajo','Behean daude: están abajo','Umeak behean daude.|Los niños están abajo.'],
-    ['ezkerrean','a la izquierda (de)','ezker + -rean (la r se duplica): atearen ezkerrean','Taberna udaletxearen ezkerrean dago.|El bar está a la izquierda del ayuntamiento.'],
-    ['eskuinean','a la derecha (de)','En Bizkaia también eskuman / eskubian','Liburutegia eskolaren eskuinean dago.|La biblioteca está a la derecha de la escuela.'],
+    ['ezkerrean','a la izquierda (de)','ezker + -rean (la r se duplica): atearen ezkerrean. En los dibujos, la izquierda de quien mira','Taberna udaletxearen ezkerrean dago.|El bar está a la izquierda del ayuntamiento.'],
+    ['eskuinean','a la derecha (de)','En Bizkaia también eskuman / eskubian. En los dibujos, la derecha de quien mira','Liburutegia eskolaren eskuinean dago.|La biblioteca está a la derecha de la escuela.'],
     ['artean','entre','Koldo eta Aneren artean (-ren solo en el último). Ikasleen artean: entre los alumnos','Ane Jon eta Mirenen artean dago.|Ane está entre Jon y Miren.'],
     ['inguruan','alrededor (de)','Etxearen inguruan: alrededor de la casa','Etxearen inguruan zuhaitzak daude.|Alrededor de la casa hay árboles.'],
     ['erdian','en el medio, en el centro','Mahaiaren erdian: en el medio de la mesa','Herriaren erdian taberna bat dago.|En el centro del pueblo hay un bar.'],
@@ -2129,6 +2129,7 @@ const UNITS = [
       <tr><td>alrededor de</td><td><b>inguruan</b></td><td>etxearen inguruan</td></tr></table>
       <div class="ex"><b>Non dago liburua? — Mahai gainean dago.</b><span>¿Dónde está el libro? — Está encima de la mesa.</span></div>
       <div class="ex"><b>Taberna udaletxe aurrean dago.</b><span>El bar está delante del ayuntamiento.</span></div>
+      <p>En los dibujos de la app, <b>ezkerrean</b> y <b>eskuinean</b> son la izquierda y la derecha <b>de quien mira</b> la imagen, no de Latxi.</p>
       <div class="warn">En Bizkaia oirás <b>eskuman</b> o <b>eskubian</b> por <i>eskuinean</i>. La forma de batua es <b>eskuinean</b>.</div>` },
     { t:'Mahai gainean o mahaiaren gainean', h:`
       <p>La palabra de delante (la mesa, la cama…) se puede poner de <b>dos maneras</b>, y las dos valen:</p>
@@ -2533,9 +2534,17 @@ const PICS={
   /* acciones de NORK eta UKAN (v1.40) */
   ireki:'nork-ireki', itxi:'nork-itxi', igo:'nork-igo', jaitsi:'nork-jaitsi', jaiki:'nork-jaiki', erori:'nork-erori', jan:'nork-jan', edan:'nork-edan',
   erosi:'nork-erosi', garbitu:'nork-garbitu', ikusi:'nork-ikusi', galdu:'nork-galdu',
+  /* posposiciones, cosas y edificios de Non dago? (v1.47): Latxi y la mesa; erdian/ertzean/izkinan como tarjeta */
+  gainean:'non-gainean', azpian:'non-azpian', aurrean:'non-aurrean', atzean:'non-atzean', ondoan:'non-ondoan', barruan:'non-barruan', ezkerrean:'non-ezkerrean', eskuinean:'non-eskuinean',
+  kanpoan:'non-kanpoan', goian:'non-goian', behean:'non-behean', artean:'non-artean', inguruan:'non-inguruan', erdian:'non-erdian', ertzean:'non-ertzean', izkinan:'non-izkinan',
+  ohea:'non-ohea', telebista:'non-telebista', kutxa:'non-kutxa', buzoia:'non-buzoia', tiradera:'non-tiradera', motxila:'non-motxila',
+  udaletxea:'non-udaletxea', farmazia:'non-farmazia', eskola:'non-eskola', ospitalea:'non-ospitalea', liburutegia:'non-liburutegia', taberna:'non-taberna',
   kaixo:'baserria'
 };
 const NOQUIZ=new Set(['kaixo']);
+/* v1.47: con dibujo, ondoan, alboan, ezkerrean y eskuinean son todas «Latxi al lado de la mesa»: nunca falsas entre sí cuando hay imagen */
+const PICSIDE=new Set(['ondoan','alboan','ezkerrean','eskuinean']);
+const sideRel=(a,b)=>PICSIDE.has(norm(a.eu))&&PICSIDE.has(norm(b.eu));
 const PICK={}; Object.entries(PICS).forEach(([k,v])=>PICK[norm(k)]=v);
 function picOf(w){ return w?PICK[norm(w.eu)]||null:null }
 function picImg(id,cls=''){ return `<img class="${cls}" src="img/${id}.webp" alt="" draggable="false">` }
@@ -2667,8 +2676,8 @@ function mcEx(w,dir,known){
 function picPool(w,known){
   const p=picOf(w); if(!p || NOQUIZ.has(norm(w.eu))) return null;
   const hasP=x=>{ const q=picOf(x); return q && q!==p && !NOQUIZ.has(norm(x.eu)) };
-  const G=groupOf(w).filter(x=>hasP(x)&&okFalse(w,x)), t=tipoOf(w);
-  const all=Object.values(WORDS).filter(x=>hasP(x)&&okFalse(w,x));
+  const G=groupOf(w).filter(x=>hasP(x)&&okFalse(w,x)&&!sideRel(w,x)), t=tipoOf(w);
+  const all=Object.values(WORDS).filter(x=>hasP(x)&&okFalse(w,x)&&!sideRel(w,x));
   const out=[], used=new Set([p]);
   for(const x of [...shuffle(G.filter(x=>tipoOf(x)===t&&isKnown(x,known))),...shuffle(G.filter(x=>tipoOf(x)===t)),...shuffle(G),
                   ...shuffle(all.filter(x=>tipoOf(x)===t&&(isKnown(x,known)||unitIdx(x)<=unitIdx(w)))),...shuffle(all)]){
@@ -2678,7 +2687,11 @@ function picPool(w,known){
 function picEx(w,known){ const d=picPool(w,known); if(!d) return null; const opts=shuffle([w,...d]); return {t:'pic',w,opts,a:opts.indexOf(w)} }
 function canPic(w){ return !!picPool(w) }
 /* «¿Cómo se dice?» (castellano → euskera); con dibujo en lugar del castellano si la palabra lo tiene */
-function mcEs(w,known){ const e=mcEx(w,'es',known); if(picOf(w) && !NOQUIZ.has(norm(w.eu))) e.pic=picOf(w); return e }
+function mcEs(w,known){ const e=mcEx(w,'es',known); if(picOf(w) && !NOQUIZ.has(norm(w.eu))){ e.pic=picOf(w);
+    if(PICSIDE.has(norm(w.eu))){ const bad=o=>o!==w.eu&&PICSIDE.has(norm(o)); if(e.opts.some(bad)){
+      const rest=poolFor(w,known).map(x=>x.eu).filter(o=>!PICSIDE.has(norm(o))&&!e.opts.includes(o));
+      e.opts=shuffle(e.opts.map(o=>bad(o)?rest.shift():o).filter(Boolean)); e.a=e.opts.indexOf(w.eu) } } }
+  return e }
 function matchEx(words){ return {t:'match',pairs:pick(words,Math.min(5,words.length))} }
 /* ===== KONTRAKOA (v1.36): «Okela ez dago gogor, ___ dago» · une la frase con su contrario ===== */
 const KP=['Kepa','Ane','Jon','Miren','Aitor','Uxue','Peio','Irati'];
@@ -5762,6 +5775,7 @@ const NI={ // iconos de las novedades
 };
 /* [icono, color de fondo, título corto, una línea en lenguaje de alumno] — como mucho 3 por versión */
 const NEWS=[
+  {v:'1.47', d:'2026-11-29', items:[['star','var(--yellow)','Non dago? con dibujos','Latxi te enseña con dibujos dónde está cada cosa: encima, debajo, delante, entre los árboles… y también los muebles y los edificios del pueblo. Ezkerrean y eskuinean son la izquierda y la derecha de quien mira el dibujo.']]},
   {v:'1.46', d:'2026-11-25', items:[['bolt','var(--coral)','Opciones más difíciles','Al elegir la respuesta, las opciones falsas son palabras de la misma lección y del mismo tipo (preguntas con preguntas, verbos con verbos…). Ya no vale acertar por descarte.'],['star','var(--yellow)','Erronka con trampas','En el modo reto, las opciones falsas son las palabras de la lección que más se parecen a la buena.']]},
   {v:'1.45', d:'2026-11-25', items:[['bulb','var(--yellow)','Un ejemplo en cada palabra','Cada palabra nueva trae su propia frase de ejemplo, distinta de las que luego tienes que traducir.'],['book','var(--cyan)','Non dago? en dos','La gramática de Non dago? se parte en Gramatika 1 (dónde: -an, -etan, el mugagabe) y Gramatika 2 (encima, debajo, delante… y ez dago …-rik), con más práctica de cada regla.']]},
   {v:'1.44', d:'2026-11-25', items:[['book','var(--cyan)','Teoría y práctica a la vez','En Gramatika, después de cada explicación practicas esa regla, en lugar de leerlas todas seguidas.'],['bulb','var(--yellow)','Preguntas antes','En Hitzak, después de cada 3 palabras nuevas te pregunto una enseguida, y la palabra nueva trae una frase de ejemplo.'],['gift','var(--mint)','Ajustes y guía completa','Los ajustes son ahora el engranaje de arriba; ahí, «Cómo funciona Ikasi!» te enseña la guía entera.']]},
