@@ -140,6 +140,15 @@ h2 .it{font-weight:400;letter-spacing:-.02em}
 .orow .a{font-size:22px;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 @media (hover:hover){.orow:hover .t{transform:translateX(14px);color:var(--amber)}.orow:hover .a{transform:rotate(-45deg)}}
 
+/* Ensayos */
+.ensayos{columns:3;column-gap:16px;padding:0 var(--pad)}
+.ens{display:block;width:100%;margin:0 0 16px;padding:0;border:0;border-radius:calc(var(--r)*.6);overflow:hidden;background:var(--panel);cursor:pointer;break-inside:avoid}
+.ens video{display:block;width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+@media (hover:hover){.ens:hover video{transform:scale(1.04)}}
+.ens:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
+@media (max-width:900px){.ensayos{columns:2}}
+@media (max-width:560px){.ensayos{columns:1}}
+
 /* Toolkit */
 .tool-card{margin:0 var(--pad);border-radius:var(--r);background:var(--paper);color:var(--ink);overflow:hidden;position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);min-height:560px}
 .tool-copy{padding:clamp(24px,4vw,56px);display:flex;flex-direction:column;justify-content:space-between;gap:28px;position:relative;z-index:2}
@@ -157,6 +166,7 @@ h2 .it{font-weight:400;letter-spacing:-.02em}
 .about{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(32px,6vw,100px);padding:0 var(--pad)}
 .about .stmt{margin:0;font-size:clamp(28px,3.6vw,56px);line-height:1.04;letter-spacing:-.04em;font-weight:500;text-wrap:pretty}
 .about .stmt .it{color:var(--amber)}
+.about .photo{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:var(--r);margin-bottom:28px}
 .about .bio{margin:28px 0 0;color:var(--muted);max-width:56ch;font-size:17px}
 .facts{display:flex;flex-direction:column;border-top:1px solid var(--line);align-self:start}
 .fact{display:grid;grid-template-columns:120px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
@@ -212,11 +222,15 @@ dialog::backdrop{background:rgba(6,4,4,.86);backdrop-filter:blur(6px)}
 .dlg{background:var(--panel);border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
 .dlg-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px}
 .dlg-h h3{margin:0;font-size:clamp(20px,2.6vw,32px);letter-spacing:-.04em;font-weight:600;min-width:0}
-.dlg-v{aspect-ratio:16/9;max-width:100%;background:#000;position:relative}
+.dlg-v{aspect-ratio:16/9;max-width:100%;max-height:calc(100svh - 250px);width:100%;background:#000;position:relative}
 .dlg-box,.dlg-box iframe,.dlg-box video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .dlg-f{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px 20px}
 .dlg-f .dlg-p{padding:0}
 .dlg-v video{width:100%;height:100%;display:block}
+.dlg-box img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.dlg-g{display:flex;gap:8px;flex-wrap:wrap;padding:14px 20px 0}
+.dlg-g[hidden]{display:none}
+.dlg-g .pill[aria-pressed="true"]{background:var(--fg);color:var(--ink);border-color:var(--fg)}
 .dlg-fb{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(50% 60% at 50% 55%,rgba(227,36,26,.5),transparent 70%),#0b0707}
 .dlg-fb div{display:flex;flex-direction:column;gap:16px;align-items:center}
 .dlg-p{padding:16px 20px 22px;color:var(--muted);margin:0}
@@ -366,6 +380,7 @@ html.splash-on .mask > span{animation-delay:calc(var(--d,0)*1ms + 1.55s)}
       <a class="nm" href="#inicio">Juan Luis Remis</a>
       <a href="#reel" class="hide-s">Reel</a>
       <a href="#proyectos">Proyectos</a>
+      <a href="#ensayos" class="hide-s">Ensayos</a>
       <a href="#contacto">Contacto</a>
       <span class="clock" aria-label="Hora en Bilbao"><i></i>Bilbao <span id="clock">--:--</span></span>
     </nav>
@@ -409,6 +424,14 @@ html.splash-on .mask > span{animation-delay:calc(var(--d,0)*1ms + 1.55s)}
     <div class="others" id="others"><h3>Otros trabajos</h3></div>
   </section>
 
+  <section id="ensayos" class="wrap">
+    <div class="sec-h">
+      <h2>En<span class="it">sayos</span></h2>
+      <p class="side">Un pequeño espacio de pruebas y ensayos :)</p>
+    </div>
+    <div class="ensayos" id="ensGrid"></div>
+  </section>
+
   <section id="toolkit" class="wrap">
     <div class="tool-card">
       <div class="tool-copy">
@@ -435,12 +458,15 @@ html.splash-on .mask > span{animation-delay:calc(var(--d,0)*1ms + 1.55s)}
         <p class="stmt">Mezclo el <span class="it">cine</span> y los motion graphics para crear piezas dinámicas, divertidas y cargadas de <span class="it">simbolismo</span>.</p>
         <p class="bio">Estudié Realización de Audiovisuales y después dos másteres, uno de Dirección de Fotografía y otro de Motion Graphics. De la fotografía me traje la luz y el encuadre; del motion, el ritmo. Trabajo en 2D y 3D, desde la idea hasta el render final.</p>
       </div>
+      <div>
+      <img class="photo" src="img/juan-luis.webp" alt="Retrato de Juan Luis Remis" width="1000" height="1000" loading="lazy" decoding="async">
       <dl class="facts">
         <div class="fact"><dt class="lbl dim">Ahora</dt><dd>Disponible<small>Freelance o en plantilla</small></dd></div>
         <div class="fact"><dt class="lbl dim">Experiencia</dt><dd>dt creativos<small>Motion designer 2D y 3D · 2025–2026</small></dd></div>
         <div class="fact"><dt class="lbl dim">Freelance</dt><dd>Brandsummit<small>Vídeo promocional · 2025</small></dd></div>
         <div class="fact"><dt class="lbl dim">Formación</dt><dd>Realización de Audiovisuales<small>Máster en Dirección de Fotografía · Máster en Motion Graphics</small></dd></div>
       </dl>
+      </div>
     </div>
   </section>
 
@@ -476,6 +502,7 @@ html.splash-on .mask > span{animation-delay:calc(var(--d,0)*1ms + 1.55s)}
     <div class="dlg-v"><div class="dlg-box" id="dlgBox"></div>
       <div class="dlg-fb" id="dlgFb" hidden><div><span class="lbl dim">Vídeo pendiente de subir</span></div></div>
     </div>
+    <div class="dlg-g" id="dlgG" hidden></div>
     <div class="dlg-f"><p class="dlg-p" id="dlgP"></p><a class="pill" id="dlgLink" href="https://vimeo.com/user45811276" target="_blank" rel="noopener">Ver en Vimeo ↗</a></div>
   </div>
 </dialog>
@@ -503,13 +530,22 @@ const SITE = {
     { title: "#EchaUnaPata", kind: "", role: "", year: "", dur: "0:09", desc: "", url: "https://vimeo.com/1063658873", thumb: "thumbs/echaunapata.webp" }
   ],
   others: [
+    { title: "Space Festival Bilbao", desc: "Concepto, promo, valla publicitaria y merchandising.", gallery: [
+      { url: "videos/space-festival-concept.mp4", label: "A concept" },
+      { url: "videos/space-festival-promo.mp4", label: "Promo" },
+      { url: "img/space-festival-billboard.webp", label: "Billboard" },
+      { url: "img/space-festival-merch.webp", label: "Merchandising" }
+    ] },
+    { title: "Brandsummit · vídeo promocional", dur: "0:54", desc: "Vídeo promocional realizado para el estudio de diseño Brandsummit.", url: "videos/brandsummit.mp4" },
+    { title: "The Painter Child Case", dur: "0:22", desc: "Intro del documental “The Painter Child Case”.", url: "videos/painter-child-case.mp4" },
+    { title: "3D Animated Logo", dur: "0:07", desc: "Proyecto personal que demuestra un poco las curvas de velocidad en una animación 3D. Está diseñado como una animación que puede ser visualizada en bucle.", url: "videos/3d-logo.mp4", loop: true },
     { title: "Batman Animation", dur: "0:13", url: "https://vimeo.com/1063662073" },
-    // pendientes de enlace (no se muestran todavía):
-    { title: "Brandsummit · vídeo promocional", url: "" },
-    { title: "Space Festival Bilbao", url: "" },
-    { title: "3D Animated Logo", url: "" },
-    { title: "Lorreine Album", url: "" },
-    { title: "The Painter Child Case", url: "" }
+    { title: "Lorreine Album", desc: "Portada de álbum creada para el grupo de indie Lorreine.", url: "img/lorreine.webp" }
+  ],
+  /* ensayos: bucles mudos en videos/ensayos/N.mp4 con póster N.webp; w y h son su proporción */
+  ensayos: [
+    { w: 16, h: 9 }, { w: 4, h: 5 }, { w: 16, h: 9 }, { w: 16, h: 9 },
+    { w: 16, h: 9 }, { w: 16, h: 9 }, { w: 16, h: 9 }, { w: 16, h: 9 }
   ],
   tools: [
     { key: "C4D", name: "Cinema 4D", desc: "Modelado, animación y escenas 3D.", color: "#B5160F", label: "#F6E9DF" },
@@ -711,9 +747,11 @@ function parseVideo(url){
   if (m) return { type: "vimeo", id: m[1], page: "https://vimeo.com/" + m[1],
     embed: "https://player.vimeo.com/video/" + m[1] + "?autoplay=1&title=0&byline=0&portrait=0&dnt=1&color=E3241A" + (m[2] ? "&h=" + m[2] : "") };
   if (/\.(mp4|webm)$/i.test(url)) return { type: "file", page: url, embed: url };
+  if (/\.(webp|jpe?g|png)$/i.test(url)) return { type: "image", page: url, embed: url };
   return null;
 }
 function playerEl(v){
+  if (v.type === "image") { const im = new Image(); im.src = v.embed; im.alt = ""; return im; }
   if (v.type === "file") { const el = document.createElement("video"); Object.assign(el, { src: v.embed, controls: true, autoplay: true, playsInline: true }); return el; }
   const f = document.createElement("iframe");
   f.src = v.embed; f.title = "Reproductor de vídeo";
@@ -724,12 +762,27 @@ function playerEl(v){
 
 /* ---------- Modal de vídeo ---------- */
 const dlg = $("#dlg"), dbox = $("#dlgBox"), dfb = $("#dlgFb"), dlink = $("#dlgLink");
-function openVideo(title, url, desc){
-  $("#dlgT").textContent = title; $("#dlgP").textContent = desc || ""; $("#dlgP").hidden = !desc;
+const dgal = $("#dlgG");
+function showMedia(url, label, loop){
   dbox.innerHTML = ""; const v = parseVideo(url);
   dfb.hidden = !!v;
-  if (v) { dbox.appendChild(playerEl(v)); dlink.href = v.page; dlink.textContent = v.type === "youtube" ? "Abrir en YouTube ↗" : v.type === "vimeo" ? "Abrir en Vimeo ↗" : "Abrir vídeo ↗"; dlink.hidden = false; }
-  else { dlink.href = SITE.vimeo; dlink.textContent = "Ver en Vimeo ↗"; }
+  if (v) {
+    const el = playerEl(v); if (loop && v.type === "file") el.loop = true; if (v.type === "image") el.alt = label;
+    dbox.appendChild(el); dlink.href = v.page;
+    dlink.textContent = { youtube: "Abrir en YouTube ↗", vimeo: "Abrir en Vimeo ↗", image: "Abrir imagen ↗", file: "Abrir vídeo ↗" }[v.type];
+  } else { dlink.href = SITE.vimeo; dlink.textContent = "Ver en Vimeo ↗"; }
+}
+function openVideo(title, url, desc, opts){
+  const { gallery, loop } = opts || {};
+  $("#dlgT").textContent = title; $("#dlgP").textContent = desc || ""; $("#dlgP").hidden = !desc;
+  dgal.innerHTML = ""; dgal.hidden = !gallery;
+  if (gallery) gallery.forEach((g, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "pill"; b.textContent = g.label;
+    b.setAttribute("aria-pressed", String(i === 0));
+    b.addEventListener("click", () => { [...dgal.children].forEach(c => c.setAttribute("aria-pressed", String(c === b))); showMedia(g.url, title + " · " + g.label); });
+    dgal.appendChild(b);
+  });
+  showMedia(gallery ? gallery[0].url : url, title, loop);
   if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
 }
 function closeVideo(){ dbox.innerHTML = ""; dlg.close ? dlg.close() : dlg.removeAttribute("open"); }
@@ -793,7 +846,7 @@ SITE.projects.filter(p => p.url).forEach((p, i) => {
   stack.appendChild(el);
 });
 const others = $("#others");
-const shown = SITE.others.filter(p => p.url);
+const shown = SITE.others.filter(p => p.url || p.gallery);
 if (!shown.length) others.hidden = true;
 const nProjects = SITE.projects.filter(p => p.url).length;
 shown.forEach((p, i) => {
@@ -801,9 +854,26 @@ shown.forEach((p, i) => {
   b.type = "button"; b.className = "orow"; b.dataset.cursor = "Play";
   b.innerHTML = `<span class="n">${pad2(nProjects + i + 1)}</span><span class="t"></span><span class="a" aria-hidden="true">${p.dur ? p.dur + " " : ""}↗</span>`;
   b.querySelector(".t").textContent = p.title;
-  b.addEventListener("click", () => openVideo(p.title, p.url, ""));
+  b.addEventListener("click", () => openVideo(p.title, p.url, p.desc, p));
   others.appendChild(b);
 });
+
+/* ---------- Ensayos: bucles mudos que solo se cargan y reproducen a la vista ---------- */
+(function(){
+  const grid = $("#ensGrid");
+  const io = new IntersectionObserver(es => es.forEach(({ target, isIntersecting }) => {
+    if (isIntersecting && !reduce) target.play().catch(() => {}); else target.pause();
+  }), { threshold: .25 });
+  SITE.ensayos.forEach((e, i) => {
+    const n = i + 1, src = `videos/ensayos/${n}.mp4`;
+    const b = document.createElement("button"); b.type = "button"; b.className = "ens"; b.dataset.cursor = "Ver";
+    b.style.aspectRatio = `${e.w}/${e.h}`; b.setAttribute("aria-label", "Ver ensayo " + n);
+    const v = document.createElement("video");
+    Object.assign(v, { muted: true, loop: true, playsInline: true, preload: "none", poster: `videos/ensayos/${n}.webp`, src });
+    b.appendChild(v); b.addEventListener("click", () => openVideo("Ensayo " + n, src, "", { loop: true }));
+    grid.appendChild(b); io.observe(v);
+  });
+})();
 /* efecto de pila: la tarjeta de debajo se encoge al taparla la siguiente */
 const cards = [...stack.children];
 function stackFx(){
